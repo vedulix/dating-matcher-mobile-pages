@@ -256,6 +256,12 @@
         margin-top: 12px;
       }
 
+      .likes-tools {
+        display: grid;
+        gap: 10px;
+        margin: 12px 0;
+      }
+
       .check-item,
       .match-item,
       .slot-card {
@@ -381,6 +387,14 @@
         <div id="likes-empty" class="empty">
           Добавьте хотя бы двух участников, затем выберите человека выше.
         </div>
+        <div class="likes-tools">
+          <button id="select-all-likes-button" class="button button-secondary" type="button">
+            Выбрать всех
+          </button>
+          <button id="clear-all-likes-button" class="button button-danger" type="button">
+            Снять всё
+          </button>
+        </div>
         <div id="likes-list" class="check-list"></div>
       </section>
 
@@ -463,6 +477,8 @@
         resetButton: document.querySelector("#reset-button"),
         renameButton: document.querySelector("#rename-button"),
         deleteButton: document.querySelector("#delete-button"),
+        selectAllLikesButton: document.querySelector("#select-all-likes-button"),
+        clearAllLikesButton: document.querySelector("#clear-all-likes-button"),
       };
 
       refs.participantForm.addEventListener("submit", onAddParticipant);
@@ -470,6 +486,8 @@
       refs.resetButton.addEventListener("click", onReset);
       refs.renameButton.addEventListener("click", onRenameSelected);
       refs.deleteButton.addEventListener("click", onDeleteSelected);
+      refs.selectAllLikesButton.addEventListener("click", () => setAllLikesForActive(true));
+      refs.clearAllLikesButton.addEventListener("click", () => setAllLikesForActive(false));
 
       render();
 
@@ -490,8 +508,16 @@
         }
 
         const participant = { id: makeId(), name };
+        const existingIds = state.participants.map((item) => item.id);
+
         state.participants.push(participant);
-        state.likes[participant.id] = [];
+        state.likes[participant.id] = existingIds.slice();
+        existingIds.forEach((participantId) => {
+          const likes = new Set(state.likes[participantId] || []);
+          likes.add(participant.id);
+          state.likes[participantId] = [...likes];
+        });
+
         state.activeParticipantId = participant.id;
         refs.participantName.value = "";
         persistAndRender();
@@ -619,6 +645,8 @@
         refs.activePill.textContent = activeParticipant
           ? `Выбран: ${activeParticipant.name}`
           : "Никто не выбран";
+        refs.selectAllLikesButton.disabled = !enoughParticipants || !activeParticipant;
+        refs.clearAllLikesButton.disabled = !enoughParticipants || !activeParticipant;
 
         if (!enoughParticipants || !activeParticipant) {
           refs.likesEmpty.style.display = "block";
@@ -708,6 +736,21 @@
           current.delete(likedId);
         }
         state.likes[ownerId] = [...current];
+        persistAndRender();
+      }
+
+      function setAllLikesForActive(checked) {
+        const activeParticipant = getActiveParticipant();
+        if (!activeParticipant) {
+          return;
+        }
+
+        state.likes[activeParticipant.id] = checked
+          ? state.participants
+              .filter((participant) => participant.id !== activeParticipant.id)
+              .map((participant) => participant.id)
+          : [];
+
         persistAndRender();
       }
 
