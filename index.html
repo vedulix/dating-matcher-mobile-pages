@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Dating Matcher Mobile</title>
+    <meta
+      name="description"
+      content="Мобильная версия локального приложения для ввода симпатий и расчёта взаимных пар."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23fff4e8'/%3E%3Cpath d='M32 49 14.8 31.8a10.7 10.7 0 0 1 15.1-15.1L32 18.8l2.1-2.1a10.7 10.7 0 0 1 15.1 15.1Z' fill='%23c65c3d'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f8efe2;
+        --surface: rgba(255, 250, 242, 0.94);
+        --surface-soft: #f5e4cd;
+        --text: #2b2118;
+        --muted: #715d4b;
+        --accent: #be5a3d;
+        --accent-deep: #9d442c;
+        --border: rgba(88, 60, 35, 0.14);
+        --danger: #992f2f;
+        --success: #295c3a;
+        --shadow: 0 18px 50px rgba(73, 46, 26, 0.12);
+        --radius-xl: 26px;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+        --radius-sm: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top, rgba(240, 203, 153, 0.52), transparent 32%),
+          linear-gradient(180deg, #f8f1e5 0%, #eedec6 100%);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        width: min(100%, 520px);
+        margin: 0 auto;
+        padding: 18px 14px 24px;
+      }
+
+      .hero,
+      .panel,
+      .chip,
+      .check-item,
+      .match-item,
+      .slot-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .hero,
+      .panel {
+        border-radius: var(--radius-xl);
+        padding: 18px;
+      }
+
+      .hero {
+        margin-bottom: 14px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+      }
+
+      h1 {
+        font-size: 32px;
+        line-height: 0.95;
+      }
+
+      .lead {
+        margin-top: 12px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .actions,
+      .input-row,
+      .stats,
+      .matches,
+      .slots,
+      .check-list,
+      .chips {
+        display: grid;
+        gap: 10px;
+      }
+
+      .actions,
+      .input-row {
+        grid-template-columns: 1fr;
+        margin-top: 14px;
+      }
+
+      .panel {
+        margin-top: 14px;
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .panel-kicker,
+      .muted {
+        color: var(--muted);
+      }
+
+      .panel-kicker {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 6px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: var(--surface-soft);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .text-input {
+        width: 100%;
+        min-height: 50px;
+        padding: 0 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(103, 72, 45, 0.12);
+        background: rgba(255, 255, 255, 0.82);
+        color: var(--text);
+      }
+
+      .text-input:focus {
+        outline: 2px solid rgba(190, 90, 61, 0.24);
+        border-color: rgba(190, 90, 61, 0.4);
+      }
+
+      .button {
+        min-height: 50px;
+        border: 0;
+        border-radius: var(--radius-md);
+        padding: 0 16px;
+        cursor: pointer;
+      }
+
+      .button-primary {
+        background: var(--accent);
+        color: #fffaf5;
+      }
+
+      .button-secondary {
+        background: rgba(255, 250, 240, 0.9);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .button-danger {
+        background: rgba(153, 47, 47, 0.1);
+        color: var(--danger);
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 14px;
+      }
+
+      .stat-card {
+        padding: 12px;
+        border-radius: var(--radius-lg);
+        background: rgba(255, 250, 242, 0.88);
+        border: 1px solid var(--border);
+      }
+
+      .stat-value {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .chips {
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      }
+
+      .chip {
+        padding: 12px;
+        border-radius: var(--radius-lg);
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .chip.active {
+        background: linear-gradient(180deg, #c65c3d, #a3472d);
+        color: #fffaf4;
+      }
+
+      .chip-name {
+        font-weight: 700;
+      }
+
+      .chip-meta {
+        margin-top: 4px;
+        font-size: 13px;
+        color: inherit;
+        opacity: 0.8;
+      }
+
+      .participant-tools {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .check-item,
+      .match-item,
+      .slot-card {
+        border-radius: var(--radius-lg);
+        padding: 14px;
+      }
+
+      .check-item {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .check-item input {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--accent);
+      }
+
+      .empty {
+        padding: 14px;
+        border-radius: var(--radius-lg);
+        background: rgba(255, 251, 244, 0.72);
+        color: var(--muted);
+      }
+
+      .slot-title {
+        font-size: 17px;
+        margin-bottom: 8px;
+      }
+
+      .slot-pairs {
+        display: grid;
+        gap: 8px;
+      }
+
+      .footer-note {
+        margin-top: 16px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="hero">
+        <p class="eyebrow">Mobile-first версия</p>
+        <h1>Matching Desk</h1>
+        <p class="lead">
+          Удобный режим для телефона: добавляйте участников, выбирайте активного
+          человека и отмечайте его симпатии по одному экрану.
+        </p>
+        <div class="actions">
+          <button id="demo-button" class="button button-secondary" type="button">
+            Загрузить демо
+          </button>
+          <button id="reset-button" class="button button-danger" type="button">
+            Очистить всё
+          </button>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <div id="participants-stat" class="stat-value">0</div>
+            <div class="muted">участников</div>
+          </div>
+          <div class="stat-card">
+            <div id="matches-stat" class="stat-value">0</div>
+            <div class="muted">матчей</div>
+          </div>
+          <div class="stat-card">
+            <div id="slots-stat" class="stat-value">0</div>
+            <div class="muted">слотов</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Шаг 1</div>
+            <h2>Участники</h2>
+          </div>
+          <div class="pill">Автосохранение</div>
+        </div>
+
+        <form id="participant-form">
+          <div class="input-row">
+            <input
+              id="participant-name"
+              class="text-input"
+              type="text"
+              placeholder="Имя участника"
+              autocomplete="off"
+            />
+            <button class="button button-primary" type="submit">Добавить</button>
+          </div>
+        </form>
+
+        <div id="participants-empty" class="empty" style="margin-top: 12px">
+          Пока участников нет.
+        </div>
+        <div id="participant-chips" class="chips" style="margin-top: 12px"></div>
+        <div class="participant-tools">
+          <button id="rename-button" class="button button-secondary" type="button">
+            Переименовать выбранного
+          </button>
+          <button id="delete-button" class="button button-danger" type="button">
+            Удалить выбранного
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Шаг 2</div>
+            <h2>Симпатии</h2>
+          </div>
+          <div id="active-pill" class="pill">Никто не выбран</div>
+        </div>
+
+        <div id="likes-empty" class="empty">
+          Добавьте хотя бы двух участников, затем выберите человека выше.
+        </div>
+        <div id="likes-list" class="check-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Результат</div>
+            <h2>Матчи и слоты</h2>
+          </div>
+          <div class="pill">Считается автоматически</div>
+        </div>
+
+        <h3 style="margin-bottom: 10px">Взаимные пары</h3>
+        <div id="matches-list" class="matches"></div>
+
+        <h3 style="margin: 16px 0 10px">Слоты</h3>
+        <div id="slots-list" class="slots"></div>
+      </section>
+
+      <div class="footer-note">
+        Для телефона лучше открыть эту страницу по ссылке на любом статическом хостинге.
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "dating-matcher-mobile-v1";
+
+      const DEMO_STATE = {
+        participants: [
+          { id: makeId(), name: "Аня" },
+          { id: makeId(), name: "Миша" },
+          { id: makeId(), name: "Лера" },
+          { id: makeId(), name: "Игорь" },
+          { id: makeId(), name: "Катя" },
+        ],
+        likes: {},
+        activeParticipantId: null,
+      };
+
+      DEMO_STATE.likes = {
+        [DEMO_STATE.participants[0].id]: [
+          DEMO_STATE.participants[1].id,
+          DEMO_STATE.participants[3].id,
+        ],
+        [DEMO_STATE.participants[1].id]: [
+          DEMO_STATE.participants[0].id,
+          DEMO_STATE.participants[2].id,
+        ],
+        [DEMO_STATE.participants[2].id]: [
+          DEMO_STATE.participants[1].id,
+          DEMO_STATE.participants[4].id,
+        ],
+        [DEMO_STATE.participants[3].id]: [
+          DEMO_STATE.participants[0].id,
+          DEMO_STATE.participants[4].id,
+        ],
+        [DEMO_STATE.participants[4].id]: [
+          DEMO_STATE.participants[2].id,
+          DEMO_STATE.participants[3].id,
+        ],
+      };
+      DEMO_STATE.activeParticipantId = DEMO_STATE.participants[0].id;
+
+      let state = normalizeState(loadState());
+
+      const refs = {
+        participantForm: document.querySelector("#participant-form"),
+        participantName: document.querySelector("#participant-name"),
+        participantsStat: document.querySelector("#participants-stat"),
+        matchesStat: document.querySelector("#matches-stat"),
+        slotsStat: document.querySelector("#slots-stat"),
+        participantsEmpty: document.querySelector("#participants-empty"),
+        participantChips: document.querySelector("#participant-chips"),
+        likesEmpty: document.querySelector("#likes-empty"),
+        likesList: document.querySelector("#likes-list"),
+        matchesList: document.querySelector("#matches-list"),
+        slotsList: document.querySelector("#slots-list"),
+        activePill: document.querySelector("#active-pill"),
+        demoButton: document.querySelector("#demo-button"),
+        resetButton: document.querySelector("#reset-button"),
+        renameButton: document.querySelector("#rename-button"),
+        deleteButton: document.querySelector("#delete-button"),
+      };
+
+      refs.participantForm.addEventListener("submit", onAddParticipant);
+      refs.demoButton.addEventListener("click", onLoadDemo);
+      refs.resetButton.addEventListener("click", onReset);
+      refs.renameButton.addEventListener("click", onRenameSelected);
+      refs.deleteButton.addEventListener("click", onDeleteSelected);
+
+      render();
+
+      function onAddParticipant(event) {
+        event.preventDefault();
+        const rawName = refs.participantName.value.trim();
+        if (!rawName) {
+          return;
+        }
+
+        const name = collapseSpaces(rawName);
+        const duplicate = state.participants.some(
+          (participant) => participant.name.toLowerCase() === name.toLowerCase(),
+        );
+        if (duplicate) {
+          window.alert("Участник с таким именем уже есть.");
+          return;
+        }
+
+        const participant = { id: makeId(), name };
+        state.participants.push(participant);
+        state.likes[participant.id] = [];
+        state.activeParticipantId = participant.id;
+        refs.participantName.value = "";
+        persistAndRender();
+      }
+
+      function onLoadDemo() {
+        state = normalizeState(JSON.parse(JSON.stringify(DEMO_STATE)));
+        persistAndRender();
+      }
+
+      function onReset() {
+        if (!window.confirm("Очистить все данные?")) {
+          return;
+        }
+        state = normalizeState({ participants: [], likes: {}, activeParticipantId: null });
+        persistAndRender();
+      }
+
+      function onRenameSelected() {
+        const participant = getActiveParticipant();
+        if (!participant) {
+          window.alert("Сначала выберите участника.");
+          return;
+        }
+
+        const nextName = window.prompt("Новое имя участника", participant.name);
+        if (nextName === null) {
+          return;
+        }
+
+        const normalized = collapseSpaces(nextName.trim());
+        if (!normalized) {
+          return;
+        }
+
+        const duplicate = state.participants.some(
+          (item) =>
+            item.id !== participant.id &&
+            item.name.toLowerCase() === normalized.toLowerCase(),
+        );
+        if (duplicate) {
+          window.alert("Участник с таким именем уже есть.");
+          return;
+        }
+
+        participant.name = normalized;
+        persistAndRender();
+      }
+
+      function onDeleteSelected() {
+        const participant = getActiveParticipant();
+        if (!participant) {
+          window.alert("Сначала выберите участника.");
+          return;
+        }
+
+        if (!window.confirm(`Удалить ${participant.name}?`)) {
+          return;
+        }
+
+        state.participants = state.participants.filter((item) => item.id !== participant.id);
+        delete state.likes[participant.id];
+        Object.keys(state.likes).forEach((ownerId) => {
+          state.likes[ownerId] = (state.likes[ownerId] || []).filter(
+            (likedId) => likedId !== participant.id,
+          );
+        });
+
+        state.activeParticipantId = state.participants.length > 0 ? state.participants[0].id : null;
+        persistAndRender();
+      }
+
+      function render() {
+        const matches = calculateMatches(state.participants, state.likes);
+        const slots = assignSlots(matches);
+
+        refs.participantsStat.textContent = state.participants.length;
+        refs.matchesStat.textContent = matches.length;
+        refs.slotsStat.textContent = slots.length;
+
+        renderParticipantChips();
+        renderLikesEditor();
+        renderResults(matches, slots);
+      }
+
+      function renderParticipantChips() {
+        refs.participantChips.innerHTML = "";
+
+        const hasParticipants = state.participants.length > 0;
+        refs.participantsEmpty.style.display = hasParticipants ? "none" : "block";
+        refs.renameButton.disabled = !hasParticipants;
+        refs.deleteButton.disabled = !hasParticipants;
+
+        state.participants.forEach((participant) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className =
+            "chip" + (participant.id === state.activeParticipantId ? " active" : "");
+          button.addEventListener("click", () => {
+            state.activeParticipantId = participant.id;
+            persistAndRender();
+          });
+
+          const name = document.createElement("div");
+          name.className = "chip-name";
+          name.textContent = participant.name;
+
+          const meta = document.createElement("div");
+          meta.className = "chip-meta";
+          meta.textContent = `${(state.likes[participant.id] || []).length} ${pluralize(
+            (state.likes[participant.id] || []).length,
+            ["выбор", "выбора", "выборов"],
+          )}`;
+
+          button.append(name, meta);
+          refs.participantChips.appendChild(button);
+        });
+      }
+
+      function renderLikesEditor() {
+        const activeParticipant = getActiveParticipant();
+        const enoughParticipants = state.participants.length > 1;
+
+        refs.likesList.innerHTML = "";
+        refs.activePill.textContent = activeParticipant
+          ? `Выбран: ${activeParticipant.name}`
+          : "Никто не выбран";
+
+        if (!enoughParticipants || !activeParticipant) {
+          refs.likesEmpty.style.display = "block";
+          return;
+        }
+
+        refs.likesEmpty.style.display = "none";
+
+        state.participants
+          .filter((participant) => participant.id !== activeParticipant.id)
+          .forEach((candidate) => {
+            const label = document.createElement("label");
+            label.className = "check-item";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = (state.likes[activeParticipant.id] || []).includes(candidate.id);
+            checkbox.addEventListener("change", () => {
+              toggleLike(activeParticipant.id, candidate.id, checkbox.checked);
+            });
+
+            const text = document.createElement("div");
+            text.innerHTML = `<strong>${escapeHtml(candidate.name)}</strong><div class="muted">Отметить симпатию</div>`;
+
+            label.append(checkbox, text);
+            refs.likesList.appendChild(label);
+          });
+      }
+
+      function renderResults(matches, slots) {
+        refs.matchesList.innerHTML = "";
+        refs.slotsList.innerHTML = "";
+
+        if (matches.length === 0) {
+          refs.matchesList.innerHTML = '<div class="empty">Пока нет взаимных симпатий.</div>';
+        } else {
+          matches.forEach((match) => {
+            const item = document.createElement("div");
+            item.className = "match-item";
+            item.textContent = `${match.left.name} ↔ ${match.right.name}`;
+            refs.matchesList.appendChild(item);
+          });
+        }
+
+        if (slots.length === 0) {
+          refs.slotsList.innerHTML = '<div class="empty">Слоты появятся после первого матча.</div>';
+          return;
+        }
+
+        slots.forEach((slot, index) => {
+          const card = document.createElement("div");
+          card.className = "slot-card";
+
+          const title = document.createElement("div");
+          title.className = "slot-title";
+          title.textContent = `Слот ${index + 1}`;
+
+          const meta = document.createElement("div");
+          meta.className = "muted";
+          meta.style.marginBottom = "10px";
+          meta.textContent = `${slot.length} ${pluralize(slot.length, [
+            "пара",
+            "пары",
+            "пар",
+          ])}`;
+
+          const pairs = document.createElement("div");
+          pairs.className = "slot-pairs";
+
+          slot.forEach((match) => {
+            const pair = document.createElement("div");
+            pair.className = "match-item";
+            pair.textContent = `${match.left.name} ↔ ${match.right.name}`;
+            pairs.appendChild(pair);
+          });
+
+          card.append(title, meta, pairs);
+          refs.slotsList.appendChild(card);
+        });
+      }
+
+      function toggleLike(ownerId, likedId, checked) {
+        const current = new Set(state.likes[ownerId] || []);
+        if (checked) {
+          current.add(likedId);
+        } else {
+          current.delete(likedId);
+        }
+        state.likes[ownerId] = [...current];
+        persistAndRender();
+      }
+
+      function calculateMatches(participants, likes) {
+        const byId = new Map(participants.map((participant) => [participant.id, participant]));
+        const matches = [];
+
+        participants.forEach((participant) => {
+          const outgoing = likes[participant.id] || [];
+          outgoing.forEach((likedId) => {
+            if (participant.id > likedId) {
+              return;
+            }
+
+            const reciprocal = likes[likedId] || [];
+            if (!reciprocal.includes(participant.id)) {
+              return;
+            }
+
+            const left = byId.get(participant.id);
+            const right = byId.get(likedId);
+            if (!left || !right) {
+              return;
+            }
+
+            matches.push({
+              left: left.name.localeCompare(right.name, "ru") <= 0 ? left : right,
+              right: left.name.localeCompare(right.name, "ru") <= 0 ? right : left,
+            });
+          });
+        });
+
+        return matches.sort((a, b) => {
+          const byLeft = a.left.name.localeCompare(b.left.name, "ru");
+          if (byLeft !== 0) {
+            return byLeft;
+          }
+          return a.right.name.localeCompare(b.right.name, "ru");
+        });
+      }
+
+      function assignSlots(matches) {
+        const degree = new Map();
+
+        matches.forEach((match) => {
+          degree.set(match.left.name, (degree.get(match.left.name) || 0) + 1);
+          degree.set(match.right.name, (degree.get(match.right.name) || 0) + 1);
+        });
+
+        const sorted = [...matches].sort((a, b) => {
+          const aScore = Math.max(degree.get(a.left.name) || 0, degree.get(a.right.name) || 0);
+          const bScore = Math.max(degree.get(b.left.name) || 0, degree.get(b.right.name) || 0);
+          if (aScore !== bScore) {
+            return bScore - aScore;
+          }
+          return `${a.left.name}${a.right.name}`.localeCompare(`${b.left.name}${b.right.name}`, "ru");
+        });
+
+        const slots = [];
+
+        sorted.forEach((match) => {
+          const taken = new Set([match.left.name, match.right.name]);
+          const slot = slots.find((currentSlot) => {
+            const occupied = new Set(
+              flattenSlotPeople(currentSlot),
+            );
+            for (const name of taken) {
+              if (occupied.has(name)) {
+                return false;
+              }
+            }
+            return true;
+          });
+
+          if (slot) {
+            slot.push(match);
+          } else {
+            slots.push([match]);
+          }
+        });
+
+        return slots;
+      }
+
+      function getActiveParticipant() {
+        return (
+          state.participants.find(
+            (participant) => participant.id === state.activeParticipantId,
+          ) || null
+        );
+      }
+
+      function persistAndRender() {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        render();
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : { participants: [], likes: {}, activeParticipantId: null };
+        } catch (error) {
+          console.error("Failed to load state", error);
+          return { participants: [], likes: {}, activeParticipantId: null };
+        }
+      }
+
+      function normalizeState(rawState) {
+        const rawParticipants = rawState && Array.isArray(rawState.participants)
+          ? rawState.participants
+          : [];
+
+        const participants = rawParticipants.length
+          ? rawParticipants
+              .filter((participant) => participant && participant.id && participant.name)
+              .map((participant) => ({
+                id: String(participant.id),
+                name: collapseSpaces(String(participant.name).trim()),
+              }))
+              .filter((participant) => participant.name.length > 0)
+          : [];
+
+        const participantIds = new Set(participants.map((participant) => participant.id));
+        const likes = {};
+
+        if (rawState && rawState.likes && typeof rawState.likes === "object") {
+          Object.entries(rawState.likes).forEach(([ownerId, likedIds]) => {
+            if (!participantIds.has(ownerId)) {
+              return;
+            }
+            likes[ownerId] = Array.isArray(likedIds)
+              ? [...new Set(likedIds.filter((likedId) => participantIds.has(likedId) && likedId !== ownerId))]
+              : [];
+          });
+        }
+
+        participants.forEach((participant) => {
+          likes[participant.id] = likes[participant.id] || [];
+        });
+
+        const rawActiveParticipantId = rawState ? rawState.activeParticipantId : null;
+        const activeParticipantId = participantIds.has(rawActiveParticipantId)
+          ? rawActiveParticipantId
+          : participants.length > 0 ? participants[0].id : null;
+
+        return { participants, likes, activeParticipantId };
+      }
+
+      function collapseSpaces(value) {
+        return value.replace(/\s+/g, " ");
+      }
+
+      function pluralize(value, forms) {
+        const abs = Math.abs(value) % 100;
+        const last = abs % 10;
+        if (abs > 10 && abs < 20) {
+          return forms[2];
+        }
+        if (last > 1 && last < 5) {
+          return forms[1];
+        }
+        if (last === 1) {
+          return forms[0];
+        }
+        return forms[2];
+      }
+
+      function escapeHtml(value) {
+        return value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function flattenSlotPeople(slot) {
+        return slot.reduce((accumulator, item) => {
+          accumulator.push(item.left.name, item.right.name);
+          return accumulator;
+        }, []);
+      }
+
+      function makeId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+
+        return `id-${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random()
+          .toString(16)
+          .slice(2)}`;
+      }
+    </script>
+  </body>
+  </html>
